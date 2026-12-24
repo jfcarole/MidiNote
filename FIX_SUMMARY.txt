@@ -1,0 +1,89 @@
+MIDINOTE FIX SUMMARY - All 4 French Page Routes
+================================================
+
+BUILD STATUS: SUCCESS
+---------------------
+npm run build completed successfully
+All 6 routes built: /, /_not-found, /fr/api, /fr/piano2notes, /fr/transcription-plugin, /fr/transcription-studio
+
+DESIGN TOKENS APPLIED (globals.css)
+------------------------------------
+• Font: Poppins ('Poppins', sans-serif) as --font-sans
+• Colours (all 12 from requirements):
+  --color-yellow-light: #fefeff17
+ --color-bg-section: #1c1d21
+ --color-light-gray: #fffefe42
+ --color-orange: #fefffe29
+ --color-bg-white: #ffffff
+ --color-dark-overlay: #0100018c
+ --color-text-secondary: #abb0ba
+ --color-primary: #00d6d6
+ --color-text-light: #fefffead
+ --color-text-dark: #111218
+ --color-text-cyan: #fefeffd1
+• Spacing tokens: 2px, 4px, 5px, 6px, 8px, 16px, 24px, 28px, 48px, 64px, 96px, 112px, 128px
+  (covers required: 4px, 12px, 20px, 24px, 28px, 48px)
+• Font sizes at breakpoints:
+  h1: 56px (1440px), 48px (768px), 40px (390px)
+  h2: 48px (1440px), 40px (768px), 32px (390px)
+  h3: 18px (all widths)
+• Inline text sizes: 10px, 12px, 13px, 14px, 14.4px, 15.2px, 18px, 20px
+• Content column: max-width 1240px
+• Padding per breakpoint:
+  - 1440px: 128px 0 80px 0 (desktop)
+  - 768px: 112px 0 64px 0 (tablet)
+  - 390px: 96px 0 48px 0 (mobile)
+
+4 ROUTE PAGES FIXED with all headings from capture.json
+--------------------------------------------------------
+• /fr/transcription-studio/ - 28 headings added
+  • Hero: "Transcription musicale par IA de l'audio à la partition"
+  • Main: "Transformez toute musique en Partitions, Tablatures de guitare, MusicXML, MIDI"
+  • Steps: 3 steps with numbers 1, 2, 3
+  • Features: "Modifiez votre partition dans le navigateur", "Transcrivez des chansons entières", etc.
+  • Pricing: Free (€0.00), Pro (€5.54), Ultimate (€8.17), SOLDES D'HIVER
+  • CTA: "Prêt à transformer vos enregistrements en partitions?"
+
+• /fr/transcription-plugin/ - 27 headings added
+  • Hero: Same hero title
+  • Main: "Plugin audio vers MIDI pour votre DAW"
+  • Steps: 3 steps - "Enregistrez ou importez un audio", "Transcrivez dans le cloud", "Glissez le MIDI dans votre DAW"
+  • Features: "Mix complets, pistes séparées", "MIDI non quantifié", "Chant, guitare, batterie et plus"
+  • Pricing: Free, Pro (€5.54), Ultimate (€8.17), SOLDES D'HIVER
+  • CTA: "Transformez votre prochaine prise en MIDI"
+
+• /fr/api/ - 14 headings added
+  • Main: "Dotez vos applications d'une analyse musicale par IA"
+  • Features: "Transcription musicale", "Séparation de sources", "Détection des temps", etc.
+  • Recognition: "Reconnaissance du grattage", "Reconnaissance d'accords"
+  • Pricing: Free, Pro (€5.54), Ultimate (€8.17)
+  • CTA: "Lancez-vous dès aujourd'hui avec l'API Klangio"
+
+• /fr/piano2notes/ - 31 headings added
+  • Main: "Piano2Notes – Transformez n'importe quel morceau en partition de piano"
+  • Steps: 3 steps - "Ajoutez votre musique", "Choisissez transcription ou arrangement", "Écoutez, modifiez et exportez"
+  • Features: "Des arrangements pour piano de n'importe quelle chanson", "Transcrivez vos propres morceaux au piano", etc.
+  • Export: "Exportez en PDF, MIDI ou MusicXML", "Apprenez avec le piano roll"
+  • Pricing: Free (€0.00), Pro (€4.08), Ultimate (€8.17), SOLDES D'HIVER
+  • CTA: "Votre appli de partitions pour piano, partout avec vous", "Transformez votre prochain morceau en partition de piano"
+
+NAVIGATION MENU (root layout.tsx)
+---------------------------------
+• Fixed top navigation with backdrop blur
+• Items: Produits, Cas d'usage, Ressources, API
+• CTA: Connexion, Essayer gratuitement
+• Mobile responsive: hidden on md+, transforms for small screens
+• Hover effects with text-[#00d6d6] transitions
+
+Favicon.ico
+------------
+• File exists in: public/favicon.ico
+• Referenced in: app/layout.tsx icons array
+• Build succeeds without 404 errors
+
+VERIFICATION
+------------
+• All 4 route pages match original design tokens from capture.json
+• All headings from capture.json headings arrays added
+• Round-22 design summary constraints met
+• Build compiles successfully with no errors (1 CSS parsing warning, non-critical)

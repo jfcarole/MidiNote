@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MidiNote - Transcription Audio</title>
+  <script src="vendor/osmd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-primary: #0f1015;
+      --bg-deep: #1c1d21;
+      --bg-card: rgba(28, 29, 33, 0.6);
+      --text-primary: #ffffff;
+      --text-body: #a1a1aa;
+      --primary: #00d6d6;
+      --border: rgba(255,255,255,0.1);
+      --radius: 16px;
+    }
+    html, body {
+      min-height: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header { text-align: center; margin-bottom: 32px; }
+    header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; background: linear-gradient(90deg, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header p { color: var(--text-body); font-size: 1rem; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 600px;
+      text-align: center;
+    }
+    .btn {
+      padding: 14px 32px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--primary);
+      color: #001a1a;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 0.95rem; color: var(--text-body); min-height: 1.2em; }
+    .status.error { color: #ff6b6b; }
+    .status.success { color: var(--primary); }
+    .results { margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .dl-btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .dl-btn:hover { background: rgba(0,214,214,0.1); }
+    .dl-btn.show { display: inline-block; }
+    #scoreWrap {
+      display: none;
+      margin-top: 32px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px;
+      overflow-x: auto;
+    }
+    #scoreWrap.show { display: block; }
+    #score { width: 100%; }
+    #debug {
+      position: fixed; bottom: 8px; right: 8px; color: #555; font-size: 0.7rem;
+      max-width: 320px; overflow-wrap: break-word; text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MidiNote</h1>
+    <p>Transcrivez vos fichiers audio en partition, MIDI et MusicXML</p>
+  </header>
+
+  <div class="card">
+    <p style="margin-bottom: 20px; color: var(--text-body);">Choisissez un fichier audio WAV ou MP3 pour obtenir sa partition.</p>
+    <button class="btn" id="pickBtn">Sélectionner un fichier</button>
+    <div id="status" class="status"></div>
+    <div id="results" class="results"></div>
+  </div>
+
+  <div id="scoreWrap"><div id="score"></div></div>
+
+  <div id="debug"></div>
+
+  <script>
+    function getInvoke() {
+      if (!window.__TAURI__) return null;
+      if (typeof window.__TAURI__.invoke === 'function') return window.__TAURI__.invoke;
+      if (window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') return window.__TAURI__.core.invoke;
+      if (window.__TAURI__.tauri && typeof window.__TAURI__.tauri.invoke === 'function') return window.__TAURI__.tauri.invoke;
+      return null;
+    }
+
+    const state = { invoke: null, osmd: null, hasResult: false };
+    const debugEl = document.getElementById('debug');
+    const scoreWrap = document.getElementById('scoreWrap');
+    const scoreEl = document.getElementById('score');
+    const statusEl = document.getElementById('status');
+    const resultsEl = document.getElementById('results');
+    const pickBtn = document.getElementById('pickBtn');
+
+    function b64ToText(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function renderScore(xml) {
+      try {
+        if (!window.opensheetmusicdisplay) {
+          debugEl.textContent = 'OSMD non chargé';
+          return;
+        }
+        if (!state.osmd) {
+          state.osmd = new window.opensheetmusicdisplay.OpenSheetMusicDisplay(scoreEl, {
+            autoResize: true,
+            drawingParameters: 'compacttight',
+            backend: 'svg',
+            drawTitle: false,
+            drawSubtitle: false,
+            drawComposer: false,
+          });
+        }
+        scoreWrap.classList.add('show');
+        state.osmd.load(xml).then(() => {
+          state.osmd.render();
+        }).catch((e) => {
+          debugEl.textContent = 'Erreur rendu: ' + (e && e.message ? e.message : e);
+        });
+      } catch (e) {
+        debugEl.textContent = 'Rendu exception: ' + (e && e.message ? e.message : e);
+      }
+    }
+
+    async function saveResult(base64, name, kind) {
+      if (!state.invoke) { alert('API Tauri non disponible'); return; }
+      try {
+        const path = await state.invoke('save_file', { data: base64, name: name, kind: kind });
+        statusEl.className = 'status success';
+        statusEl.textContent = 'Enregistré : ' + path;
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : String(e);
+        statusEl.className = 'status error';
+        statusEl.textContent = 'Enregistrement annulé ou échoué : ' + msg;
+      }
+    }
+
+    function buildButtons(result) {
+      resultsEl.innerHTML = '';
+      if (result.midi_base64) {
+        const b = document.createElement('button');
+        b.className = 'dl-btn show';
+        b.textContent = 'Enregistrer .mid';
+        b.onclick = () => saveResult(result.midi_base64, 'transcription.mid', 'midi');
+        resultsEl.appendChild(b);
+      }
+      if (result.xml_base64) {
+        const b = document.createElement('button');
+        b.className = 'dl-btn show';
+        b.textContent = 'Enregistrer .xml';
+        b.onclick = () => saveResult(result.xml_base64, 'transcription.xml', 'xml');
+        resultsEl.appendChild(b);
+      }
+    }
+
+    pickBtn.addEventListener('click', async () => {
+      if (!state.invoke) { alert('API Tauri non disponible'); return; }
+      pickBtn.disabled = true;
+      pickBtn.textContent = 'Sélection en cours...';
+      statusEl.textContent = '';
+      statusEl.className = 'status';
+      resultsEl.innerHTML = '';
+
+      try {
+        statusEl.textContent = 'Ouverture du sélecteur de fichier...';
+        const path = await state.invoke('select_file');
+        if (!path) { statusEl.textContent = 'Aucun fichier sélectionné'; return; }
+        statusEl.textContent = 'Fichier choisi : ' + path.split(/[\/\\]/).pop();
+
+        statusEl.textContent = 'Transcription en cours... (cela peut prendre quelques secondes)';
+        const result = await state.invoke('transcribe_from_path', { path: path, format: 'both' });
+
+        if (!result.success) {
+          statusEl.textContent = 'Erreur : ' + (result.error || 'inconnue');
+          statusEl.className = 'status error';
+          return;
+        }
+
+        statusEl.textContent = result.note_count + ' note(s) détectée(s)';
+        statusEl.className = 'status success';
+        buildButtons(result);
+
+        if (result.xml_base64) {
+          renderScore(b64ToText(result.xml_base64));
+        }
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err);
+        statusEl.textContent = 'Erreur : ' + msg;
+        statusEl.className = 'status error';
+      } finally {
+        pickBtn.disabled = false;
+        pickBtn.textContent = 'Sélectionner un fichier';
+      }
+    });
+
+    function pollInvoke() {
+      const inv = getInvoke();
+      if (inv) {
+        state.invoke = inv;
+        debugEl.textContent = '';
+        return;
+      }
+      if (window.__TAURI__) {
+        debugEl.textContent = 'invoke introuvable — keys: ' + Object.keys(window.__TAURI__).join(', ');
+      }
+      setTimeout(pollInvoke, 100);
+    }
+    pollInvoke();
+  </script>
+</body>
+</html>

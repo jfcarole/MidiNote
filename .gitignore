@@ -1,0 +1,28 @@
+# Rust
+/target/
+/**/target/
+*.pdb
+*.exe
+
+# Sous-répertoire git séparé
+audio2midi/
+
+# Node / Next.js
+node_modules/
+/.next/
+/out/
+*.tsbuildinfo
+
+# Tauri
+/src-tauri/target/
+/tauri-frontend/node_modules/
+/tauri-frontend/.next/
+/tauri-frontend/out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.env
+*.log
+debug.log
+*.tmp
